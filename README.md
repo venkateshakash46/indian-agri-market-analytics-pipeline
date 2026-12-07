@@ -45,6 +45,7 @@ indian-agri-market-analytics-pipeline/
 │   └── dataconfi.py            # API base URLs, headers & environment config (excluded from Git)
 ├── Pipelines/
 │   ├── ingestion.py            # REST API client for commodities, geographies, markets & prices
+    ├── DataFetching.py         # Fetch the data and save it as csv file
 │   └── preprocessing.py        # Data quality checks, zero-to-null handler & date formatting
 ├── sql/
 │   ├── schema.sql              # Relational DDL (CREATE TABLE & indexes)
@@ -79,7 +80,7 @@ During preprocessing of the raw **50,232 × 6** dataset, a critical domain rule 
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com<your-username>/indian-agri-market-analytics-pipeline.git
+git clone https://github.com<venkateshakash46>/indian-agri-market-analytics-pipeline.git
 cd indian-agri-market-analytics-pipeline
 ```
 
@@ -98,6 +99,7 @@ HEADERS = {"Authorization": "Bearer YOUR_API_KEY"}
 ### 4. Run Ingestion & Preprocessing
 ```bash
 python Pipelines/ingestion.py
+python Pipelines/DataFetching.py
 python Pipelines/preprocessing.py
 ```
 
