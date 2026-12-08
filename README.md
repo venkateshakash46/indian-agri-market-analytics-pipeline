@@ -47,6 +47,7 @@ indian-agri-market-analytics-pipeline/
 │   ├── ingestion.py            # REST API client for commodities, geographies, markets & prices
     ├── DataFetching.py         # Fetch the data and save it as csv file
 │   └── preprocessing.py        # Data quality checks, zero-to-null handler & date formatting
+    └── db.py                   # it will load the csv file data into postsql database
 ├── sql/
 │   ├── schema.sql              # Relational DDL (CREATE TABLE & indexes)
 │   └── analysis_queries.sql    # 12 analytical SQL queries (YoY trends, volatility, spreads)
