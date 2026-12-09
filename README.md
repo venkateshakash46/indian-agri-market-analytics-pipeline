@@ -13,15 +13,12 @@ Agricultural supply chains in India face sharp seasonal swings and regional pric
 ## 📊 Dashboard Overview
 
 ### 1. Executive & Regional Overview
-![Executive Overview](images/page1_executive_overview.png)
 * Tracks overall **Average Modal Price**, **Volatility (CV %)**, **Intra-Day Price Spread**, and **Total Records** across Indian states.
 
 ### 2. Trends & Seasonality
-![Trends and Seasonality](images/page2_trends_seasonality.png)
 * Compares multi-month price trajectories and isolates calendar-month harvest drops vs. lean-season price spikes.
 
 ### 3. Volatility & Risk Analysis
-![Volatility and Risk](images/page3_volatility_risk.png)
 * Uses a Price vs. Volatility (`CV %`) scatter matrix and state-level spread rankings to highlight high-risk crop-state markets.
 
 ## 🔍 Key Analytical Findings
