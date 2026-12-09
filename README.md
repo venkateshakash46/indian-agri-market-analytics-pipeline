@@ -1,127 +1,30 @@
-# 🌾 Indian Agri-Market (AGMARKNET) Price Analytics Pipeline
+# 🌾 Agmarknet Agricultural Commodity Price & Volatility Analytics
 
-An end-to-end **Data Engineering & SQL Analytics** project that automates the extraction, domain-driven preprocessing, relational storage, and analytical querying of Indian agricultural market (mandi) commodity prices.
+An end-to-end data analytics project analyzing Indian agricultural mandi (market) prices across states and commodities using **PostgreSQL (Star Schema + Window Functions)** and **Power BI**.
 
----
+## 🎯 Business Problem
+Agricultural supply chains in India face sharp seasonal swings and regional price gaps. This project cleans raw Agmarknet mandi records, models them into a relational warehouse, and visualizes price trajectories, seasonal harvest effects, and market volatility (`CV %`) to identify supply bottlenecks.
 
-## 📌 Project Overview
+## 🏗️ Data Architecture & Tech Stack
+* **Database & ETL:** PostgreSQL (Star Schema modeling with `mandi_prices` fact table linked to `geographies` and `commodities` dimension tables)
+* **SQL Techniques:** CTEs, Window Functions (`LAG`, `RANK`, Rolling Averages), `NULLIF` division-by-zero guards, Coefficient of Variation (`STDDEV / AVG`)
+* **BI & Visualization:** Power BI Desktop (DAX measures, interactive India Filled Map, synced cross-page slicers)
 
-Agricultural commodity prices across Indian mandis fluctuate daily based on harvest seasonality, regional supply-demand gaps, and market arrivals. This pipeline ingests **50,232+ historical records** via REST APIs, applies domain-specific data quality rules in Python, and prepares a clean relational dataset for advanced SQL analysis.
+## 📊 Dashboard Overview
 
-### Key Highlights
-- **Automated REST API Ingestion:** Modular Python client (`AgmarknetIngestion`) fetching commodities, geographies, active markets, historical prices (`min`, `max`, `modal`), and arrival quantities.
-- **Domain-Aware Data Cleaning:** Identifies hidden missing values (`0` entered for unreported `min_price`/`max_price`) and converts them to `NULL` without losing valid daily `modal_price` timelines.
-- **Automated Quality Audits:** Pre- and post-cleaning checks for null rates, negative price anomalies, schema data types, and primary key duplicates.
-- **SQL Analytical Readiness:** Structured for multi-year YoY price growth, seasonal volatility, regional spread comparisons, and anomaly detection using CTEs and Window Functions.
+### 1. Executive & Regional Overview
+![Executive Overview](images/page1_executive_overview.png)
+* Tracks overall **Average Modal Price**, **Volatility (CV %)**, **Intra-Day Price Spread**, and **Total Records** across Indian states.
 
----
+### 2. Trends & Seasonality
+![Trends and Seasonality](images/page2_trends_seasonality.png)
+* Compares multi-month price trajectories and isolates calendar-month harvest drops vs. lean-season price spikes.
 
-## 🏗️ Pipeline Architecture
+### 3. Volatility & Risk Analysis
+![Volatility and Risk](images/page3_volatility_risk.png)
+* Uses a Price vs. Volatility (`CV %`) scatter matrix and state-level spread rankings to highlight high-risk crop-state markets.
 
-```text
-[AGMARKNET REST API]
-         │
-         ▼
-[1. Ingestion Layer]      ──► Fetches commodities, geographies, markets & daily prices
-         │
-         ▼
-[2. Preprocessing Layer]  ──► Audits types/negatives, converts 0s → NaN, formats dates
-         │
-         ▼
-[3. Relational Database]  ──► Loads 50,232 validated rows into SQL tables
-         │
-         ▼
-[4. SQL Analytics]        ──► Window functions, CTEs, volatility & regional benchmarks
-```
-
----
-
-## 📂 Repository Structure
-
-```text
-indian-agri-market-analytics-pipeline/
-│
-├── Configurations/
-│   └── dataconfi.py            # API base URLs, headers & environment config (excluded from Git)
-├── Pipelines/
-│   ├── ingestion.py            # REST API client for commodities, geographies, markets & prices
-    ├── DataFetching.py         # Fetch the data and save it as csv file
-│   └── preprocessing.py        # Data quality checks, zero-to-null handler & date formatting
-    └── db.py                   # it will load the csv file data into postsql database
-├── sql/
-│   ├── schema.sql              # Relational DDL (CREATE TABLE & indexes)
-│   └── analysis_queries.sql    # 12 analytical SQL queries (YoY trends, volatility, spreads)
-├── docs/
-│   └── domain_architecture.png # End-to-end domain & pipeline architecture diagram
-├── requirements.txt            # Python dependencies (requests, pandas, numpy)
-└── README.md
-```
-
----
-
-## 🧹 Data Quality & Preprocessing Findings
-
-During preprocessing of the raw **50,232 × 6** dataset, a critical domain rule was enforced:
-
-> **Why `0` in `min_price` / `max_price` is converted to `NULL` instead of dropped:**  
-> In mandi reporting, clerks often record only the `modal_price` (most frequent trade price) and leave `min_price` or `max_price` blank, which exports as `0`. Leaving `0` as a number skews `AVG()`, `MIN()`, and price-spread queries, while dropping the entire row destroys valid `modal_price` history. Converting `0` → `NaN` (`NULL` in SQL) preserves all **50,232 rows** while ensuring SQL aggregate functions ignore missing bounds.
-
-| Metric / Check | Before Cleaning | After Cleaning |
-| :--- | :---: | :---: |
-| **Total Rows × Columns** | `50,232 × 6` | `50,232 × 6` |
-| **`min_price` Nulls** | `1` (`0.002%`) | `7` (`0.014%`) |
-| **`max_price` Nulls** | `0` (`0.000%`) | `6` (`0.012%`) |
-| **`modal_price` Nulls** | `0` (`0.000%`) | `0` (`0.000%`) |
-| **Negative Values** | `0` | `0` |
-| **Invalid ID Types** | `0` | `0` |
-
----
-
-## ⚙️ Setup & Usage
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com<venkateshakash46>/indian-agri-market-analytics-pipeline.git
-cd indian-agri-market-analytics-pipeline
-```
-
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Configure API Credentials
-Create `Configurations/dataconfi.py` (never commit API keys to GitHub):
-```python
-BASE_URL = "https://data.gov.in..."
-HEADERS = {"Authorization": "Bearer YOUR_API_KEY"}
-```
-
-### 4. Run Ingestion & Preprocessing
-```bash
-python Pipelines/ingestion.py
-python Pipelines/DataFetching.py
-python Pipelines/preprocessing.py
-```
-
----
-
-## 📊 Key Analytical Questions Solved in SQL
-
-1. **Regional Price Spreads:** Which states and mandis show the widest gap between `min_price` and `max_price`?
-2. **Year-over-Year (YoY) Trends:** How have modal prices shifted across consecutive harvest cycles (`LAG()`)?
-3. **Seasonal Volatility:** Which months exhibit peak price instability (`STDDEV()` & coefficient of variation)?
-4. **Market Benchmarking:** Which markets consistently trade above their state average (`AVG() OVER (PARTITION BY census_state_id)`)?
-5. **Anomaly Detection:** Flagging sudden daily price spikes using 30-day rolling Z-scores.
-
----
-
-## 🛠️ Tech Stack
-- **Language:** Python 3.x (`requests`, `pandas`, `numpy`)
-- **Database & Querying:** PostgreSQL / MySQL (CTEs, Window Functions, Aggregations)
-- **Visualization / Documentation:** Matplotlib
-
----
-
-## 📬 Connect
-Built as part of an end-to-end Data Analytics & Engineering portfolio project. Feel free to fork, open issues, or connect on LinkedIn!
+## 🔍 Key Analytical Findings
+* **Highest Price Volatility:** `Wheat` recorded the highest price instability at `53.50%` CV, driven by seasonal supply shocks.
+* **Widest Intra-Day Spread:** `Gujarat` showed an average daily spread of `₹1381.92/quintal`, signaling local quality variance or market bottlenecks.
+* **Seasonal Pattern:** Modal prices consistently dipped during `2020` and peaked in `2025`.
